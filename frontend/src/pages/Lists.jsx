@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useToast } from '../context/ToastContext.jsx';
 import ErrorState from '../components/ErrorState.jsx';
+import SkeletonGrid from '../components/SkeletonGrid.jsx';
 import ListCard from '../components/ListCard.jsx';
 
 const IDEAS = ['Top 10 arcs', 'Top 10 villains', 'Best isekai', 'Comfort anime'];
@@ -111,7 +112,7 @@ export default function Lists() {
 
       <p className="kicker cl-section">Your lists</p>
       {error && <ErrorState message={error} onRetry={load} />}
-      {!error && lists === null && <p className="muted" role="status">Loading your lists…</p>}
+      {!error && lists === null && <SkeletonGrid count={6} />}
       {lists && lists.length === 0 && (
         <div className="empty-state">
           <p className="es-title">No lists yet</p>

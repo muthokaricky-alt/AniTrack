@@ -13,6 +13,7 @@ import AiringWeek from '../components/AiringWeek.jsx';
 import CountUp from '../components/CountUp.jsx';
 import RowPanel from '../components/RowPanel.jsx';
 import Momentum from '../components/Momentum.jsx';
+import ExportMenu from '../components/ExportMenu.jsx';
 import SwipeRow from '../components/SwipeRow.jsx';
 import AirBadge from '../components/AirBadge.jsx';
 import { useAiringMap } from '../lib/airing.js';
@@ -61,6 +62,7 @@ export default function MyList() {
   const [importSections, setImportSections] = useState(null);
   const [importNote, setImportNote] = useState('');
   const [showImportSource, setShowImportSource] = useState(false);
+  const [flashId, setFlashId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [prefs, setPrefs] = useState(loadPrefs);
   const [q, setQ] = useState(saved.q || '');
@@ -148,8 +150,14 @@ export default function MyList() {
 
   async function save(id, patch) {
     setRowError('');
+    const before = entries.find((e) => e.id === id);
+    const finishes = before && before.status !== 'completed' && (patch.status === 'completed' || (before[cfg.total] && patch[cfg.progress] >= before[cfg.total]));
     try {
       await updateEntry(id, patch);
+      if (finishes) {
+        setFlashId(id);
+        setTimeout(() => setFlashId((cur) => (cur === id ? null : cur)), 1200);
+      }
     } catch (e) {
       setRowError(e.message);
     }
@@ -237,9 +245,13 @@ export default function MyList() {
           <Link className="btn btn-line btn-sm" to="/wrapped">Wrapped</Link>
           <Link className="btn btn-line btn-sm" to="/lists">My lists</Link>
           <span className="tools-gap" />
-          <button className="btn btn-line btn-sm" onClick={exportJson} disabled={entries.length === 0}>Export JSON</button>
-          <button className="btn btn-line btn-sm" onClick={exportCsv} disabled={entries.length === 0}>Export CSV</button>
-          <button className="btn btn-line btn-sm" onClick={exportExcel} disabled={busy || (animeList.entries.length === 0 && mangaList.entries.length === 0)} title="Both lists, one sheet each">Export Excel</button>
+          <ExportMenu
+            options={[
+              { label: 'JSON', onClick: exportJson, disabled: entries.length === 0 },
+              { label: 'CSV', onClick: exportCsv, disabled: entries.length === 0 },
+              { label: 'Excel (both lists)', onClick: exportExcel, disabled: busy || (animeList.entries.length === 0 && mangaList.entries.length === 0) }
+            ]}
+          />
           <button className="btn btn-sm btn-import" onClick={() => setShowImportSource(true)} disabled={busy} title="From MyAnimeList, AniList, Excel, Word, CSV or JSON">Import</button>
           <input ref={fileInput} type="file" accept=".xlsx,.docx,.csv,.json,.txt,.xml,.gz" onChange={importFile} hidden />
         </div>
@@ -309,7 +321,7 @@ export default function MyList() {
             const pct = total ? Math.min(100, Math.round((done / total) * 100)) : 0;
             return (
               <SwipeRow
-                className={`list-row ${picked.has(entry.id) ? 'is-picked' : ''}`}
+                className={`list-row ${picked.has(entry.id) ? 'is-picked' : ''} ${flashId === entry.id ? 'just-done' : ''}`}
                 key={entry.id}
                 onClick={selecting ? () => toggle(entry.id) : undefined}
                 enabled={touch && prefs.view === 'list' && !selecting && !openRows.has(entry.id)}

@@ -1,6 +1,7 @@
 // "Recommend to a friend": shown on a title that is on your own list. Friends are people you follow who follow you back.
 // The server fills in the title, cover and your score from your list, so only the friend and a short note are sent from here.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useDialog } from '../lib/useDialog.js';
 import { createPortal } from 'react-dom';
 import { api } from '../api/client.js';
 import { REC_NOTE_MAX } from '../constants.js';
@@ -31,11 +32,8 @@ function RecommendDialog({ kind, malId, title, onClose }) {
     return () => { off = true; };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !busy) onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
+  const box = useRef(null);
+  useDialog(box, () => !busy && onClose());
 
   async function send(e) {
     e.preventDefault();
@@ -55,7 +53,7 @@ function RecommendDialog({ kind, malId, title, onClose }) {
 
   return createPortal(
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div className="modal rec-modal" role="dialog" aria-modal="true" aria-labelledby="rec-title">
+      <div ref={box} className="modal rec-modal" role="dialog" aria-modal="true" aria-labelledby="rec-title">
         <h2 id="rec-title" className="modal-title">Recommend to a friend</h2>
         <p className="muted rec-sub">
           Send <b>{title}</b> to someone who follows you back. They'll see it in their inbox, along with your score.

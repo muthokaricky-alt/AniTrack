@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import { KINDS } from '../constants.js';
+import { cleanAniListName } from '../lib/anilistName.js';
+import { useDialog } from '../lib/useDialog.js';
 
 export default function ImportSource({ onFile, onSections, onClose }) {
   const [step, setStep] = useState('choose');
@@ -17,15 +19,12 @@ export default function ImportSource({ onFile, onSections, onClose }) {
     return () => { alive.current = false; };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && !busy && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
+  const box = useRef(null);
+  useDialog(box, () => !busy && onClose());
 
   async function fetchFromAniList(e) {
     e.preventDefault();
-    const name = username.trim().replace(/^@/, '');
+    const name = cleanAniListName(username);
     const wanted = Object.keys(KINDS).filter((k) => kinds[k]);
     if (!name) return setError('Type your AniList username.');
     if (!wanted.length) return setError('Pick anime, manga or both.');
@@ -55,7 +54,7 @@ export default function ImportSource({ onFile, onSections, onClose }) {
 
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="src-title">
+      <div className="modal" ref={box} role="dialog" aria-modal="true" aria-labelledby="src-title">
         <h2 id="src-title" className="modal-title">Import to your list</h2>
 
         {step === 'choose' && (
@@ -80,7 +79,7 @@ export default function ImportSource({ onFile, onSections, onClose }) {
           <form onSubmit={fetchFromAniList}>
             <div className="field">
               <label htmlFor="al-name">AniList username</label>
-              <input id="al-name" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={21} placeholder="your_username" disabled={busy} />
+              <input id="al-name" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={120} placeholder="your_username or profile link" disabled={busy} />
               <small>Your AniList profile must be public while you import. You can switch it back afterwards.</small>
             </div>
             <label className="check"><input type="checkbox" checked={kinds.anime} onChange={(e) => setKinds({ ...kinds, anime: e.target.checked })} disabled={busy} /> Anime</label>

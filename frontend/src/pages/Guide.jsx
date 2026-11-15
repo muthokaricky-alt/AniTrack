@@ -118,8 +118,8 @@ const GUIDES = [
     id: 'export', group: 'Import and export', title: 'Export your whole list',
     words: 'export download backup excel csv json save',
     steps: [
-      'Go to My List. The buttons above the status tabs are Export JSON, Export CSV and Export Excel.',
-      'Export Excel makes one workbook with an Anime sheet and a Manga sheet. JSON and CSV export only the list you are viewing.',
+      'Go to My List and press Export (above the status tabs), then choose JSON, CSV or Excel.',
+      'Excel makes one workbook with an Anime sheet and a Manga sheet. JSON and CSV export only the list you are viewing.',
       'Your list is stored safely online, but a file is still a handy backup you can keep, or move to another app.'
     ],
     to: '/my-list', cta: 'Open My List', auth: true

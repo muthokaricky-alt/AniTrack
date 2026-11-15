@@ -6,11 +6,13 @@ import { GENRES } from '../constants.js';
 import { getLenis } from '../components/SmoothScroll.jsx';
 import AnimeCard from '../components/AnimeCard.jsx';
 import SkeletonGrid from '../components/SkeletonGrid.jsx';
+import { GENRE_LIMIT, visibleGenres } from '../lib/genres.js';
 
 export default function Manga() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '';
   const genre = params.get('genre') || '';
+  const [moreGenres, setMoreGenres] = useState(false);
   const page = Math.max(1, Number(params.get('page')) || 1);
   const hasQuery = Boolean(q || genre);
 
@@ -90,11 +92,16 @@ export default function Manga() {
       </form>
 
       <div className="genre-row" role="group" aria-label="Filter by genre">
-        {GENRES.map((g) => (
+        {visibleGenres(GENRES, genre, moreGenres).map((g) => (
           <button key={g} className={`chip ${genre === g ? 'on' : ''}`} aria-pressed={genre === g} onClick={() => update({ genre: genre === g ? '' : g, page: 1 })}>
             {g}
           </button>
         ))}
+        {GENRES.length > GENRE_LIMIT + 1 && (
+          <button type="button" className="chip chip-more" onClick={() => setMoreGenres(!moreGenres)}>
+            {moreGenres ? 'Fewer' : `+${GENRES.length - visibleGenres(GENRES, genre, false).length} more`}
+          </button>
+        )}
       </div>
 
       {loading && <SkeletonGrid count={10} />}

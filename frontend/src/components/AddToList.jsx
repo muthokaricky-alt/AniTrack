@@ -1,10 +1,11 @@
 // "Add to a list" on an anime or manga page: pick one of your custom lists (or start a new one) and optionally
 // write a note, like which arc you mean. The same title can go in a list more than once.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useToast } from '../context/ToastContext.jsx';
+import { useDialog } from '../lib/useDialog.js';
 
 const MAX_ITEMS = 50;
 
@@ -33,11 +34,8 @@ function AddToListDialog({ kind, malId, title, imageUrl, onClose }) {
     return () => { off = true; };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !busy) onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onClose]);
+  const box = useRef(null);
+  useDialog(box, () => !busy && onClose());
 
   const item = () => ({ kind, mal_id: malId, title, image_url: imageUrl || null, note: note.trim() || null });
 
@@ -78,7 +76,7 @@ function AddToListDialog({ kind, malId, title, imageUrl, onClose }) {
 
   return createPortal(
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-      <div className="modal al-modal" role="dialog" aria-modal="true" aria-labelledby="al-title">
+      <div className="modal al-modal" ref={box} role="dialog" aria-modal="true" aria-labelledby="al-title">
         <h2 id="al-title" className="modal-title">Add to a list</h2>
         <p className="muted al-sub">Adding <b>{title}</b>. Your lists are private until you choose to share them.</p>
 

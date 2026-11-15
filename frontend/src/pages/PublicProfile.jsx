@@ -11,6 +11,7 @@ import Banner from '../components/Banner.jsx';
 import { parseServerDate } from '../lib/dates.js';
 import FavoritesShowcase from '../components/FavoritesShowcase.jsx';
 import ListCard from '../components/ListCard.jsx';
+import ListSkeleton from '../components/ListSkeleton.jsx';
 
 function Favorites({ title, items, base }) {
   if (!items.length) return null;
@@ -81,7 +82,7 @@ export default function PublicProfile() {
       </div>
     );
   }
-  if (!data) return <div className="wrap page-pad"><p className="muted">Loading profile…</p></div>;
+  if (!data) return <div className="wrap page-pad"><ListSkeleton rows={3} /></div>;
 
   const joinedDate = parseServerDate(data.user.joined);
   const joined = joinedDate ? joinedDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : null;

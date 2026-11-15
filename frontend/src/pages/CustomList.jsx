@@ -5,6 +5,7 @@ import { api } from '../api/client.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import ErrorState from '../components/ErrorState.jsx';
+import ListSkeleton from '../components/ListSkeleton.jsx';
 import TitlePicker from '../components/TitlePicker.jsx';
 import ListCardDownload from '../components/ListCardDownload.jsx';
 import ListShowcase from '../components/ListShowcase.jsx';
@@ -41,6 +42,7 @@ export default function CustomList() {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(null);
+  const [copied, setCopied] = useState(false);
   const [mode, setMode] = useState(null); // 'showcase' or 'edit', chosen once the list has loaded
 
   const load = useCallback(() => {
@@ -118,6 +120,8 @@ export default function CustomList() {
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/lists/${id}`);
       toast('Link copied');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
       toast('Could not copy. Copy the address from your browser instead.', 'error');
     }
@@ -132,7 +136,7 @@ export default function CustomList() {
     );
   }
   if (error) return <div className="wrap page-pad"><ErrorState message={error} onRetry={load} /></div>;
-  if (!list) return <div className="wrap page-pad"><p className="muted" role="status">Loading…</p></div>;
+  if (!list) return <div className="wrap page-pad"><ListSkeleton rows={4} /></div>;
 
   const owner = list.is_owner;
   const taken = new Set(list.items.map((it) => `${it.kind}:${it.mal_id}`));
@@ -158,7 +162,7 @@ export default function CustomList() {
           </span>
           <button type="button" className="btn btn-line btn-sm" onClick={() => { setDraft({ title: list.title, description: list.description || '', ranked: list.ranked, is_public: list.is_public }); setEditing(true); }}>Edit details</button>
           {list.is_public ? (
-            <button type="button" className="btn btn-line btn-sm" onClick={copyLink}>Copy link</button>
+            <button type="button" className="btn btn-line btn-sm" onClick={copyLink}>{copied ? 'Copied ✓' : 'Copy link'}</button>
           ) : (
             <button type="button" className="btn btn-line btn-sm" onClick={() => save({ is_public: true }, 'List is now public')} disabled={busy}>Make public to share</button>
           )}

@@ -47,20 +47,24 @@ router.post('/register', async (req, res) => {
 });
 
 router.post('/login', async (req, res) => {
-  const email = String(req.body.email || '').trim().toLowerCase();
+  const login = String(req.body.email || '').trim().toLowerCase(); // an email or a username
   const password = String(req.body.password || '');
-  if (!email || !password) {
-    return res.status(400).json({ error: 'email and password are required' });
+  if (!login || !password) {
+    return res.status(400).json({ error: 'email or username and password are required' });
   }
 
-  const user = await db.get(`SELECT ${USER_COLUMNS} FROM users WHERE lower(email) = ?`, [email]);
+  // usernames may contain '@', so an exact email match always wins
+  const user = await db.get(
+    `SELECT ${USER_COLUMNS} FROM users WHERE lower(email) = ? OR lower(username) = ? ORDER BY (lower(email) = ?) DESC LIMIT 1`,
+    [login, login, login]
+  );
   if (!user) {
-    return res.status(401).json({ error: 'Invalid email or password' });
+    return res.status(401).json({ error: 'Invalid login or password' });
   }
 
   const valid = await bcrypt.compare(password, user.password_hash);
   if (!valid) {
-    return res.status(401).json({ error: 'Invalid email or password' });
+    return res.status(401).json({ error: 'Invalid login or password' });
   }
 
   const token = signToken(user);

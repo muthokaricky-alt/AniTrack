@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client.js';
 import ErrorState from '../components/ErrorState.jsx';
+import SkeletonGrid from '../components/SkeletonGrid.jsx';
 import ListCard from '../components/ListCard.jsx';
 
 export default function Discover() {
@@ -38,7 +39,7 @@ export default function Discover() {
       </div>
 
       {error && <ErrorState message={error} onRetry={() => load(page)} />}
-      {!error && lists === null && <p className="muted" role="status">Loading lists…</p>}
+      {!error && lists === null && <SkeletonGrid count={6} />}
       {lists && lists.length === 0 && (
         <div className="empty-state">
           <p className="es-title">Nothing to discover yet</p>
