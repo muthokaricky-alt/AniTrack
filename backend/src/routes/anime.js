@@ -24,7 +24,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const breaker = makeBreaker({ threshold: 3, pauseMs: 30000 });
 
 // retries: how many times to wait and try again when AniList says "slow down" (429) or has a hiccup (5xx)
-export async function anilistQuery(query, variables, cacheKey, { tolerateErrors = false, retries = 2 } = {}) {
+export async function anilistQuery(query, variables, cacheKey, { tolerateErrors = false, retries = 1, timeoutMs = 8000 } = {}) {
   const cached = cacheKey ? cache.get(cacheKey) : null;
   if (cached && Date.now() - cached.time < CACHE_TTL_MS) return cached.data;
   if (breaker.isOpen()) {
@@ -40,7 +40,7 @@ export async function anilistQuery(query, variables, cacheKey, { tolerateErrors 
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': USER_AGENT },
           body: JSON.stringify({ query, variables }),
-          signal: AbortSignal.timeout(12000)
+          signal: AbortSignal.timeout(timeoutMs)
         });
       } catch (netErr) {
         if (attempt >= retries) throw Object.assign(netErr, { outage: true });
