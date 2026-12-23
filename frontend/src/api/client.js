@@ -10,7 +10,17 @@ function authHeaders() {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-const track = createWakeTracker((name) => window.dispatchEvent(new Event(name)));
+// Is the server itself answering? A sleeping host does not reply within 2.5 s; an awake one answers /health instantly.
+async function serverIsAwake() {
+  try {
+    const res = await fetch(`${BASE}/health`, { cache: 'no-store', signal: AbortSignal.timeout(2500) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+const track = createWakeTracker((name) => window.dispatchEvent(new Event(name)), undefined, serverIsAwake);
 
 async function request(path, options = {}) {
   const done = track();
